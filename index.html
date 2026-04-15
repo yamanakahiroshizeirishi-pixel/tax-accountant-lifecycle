@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>税理士 ライフサイクル診断 ── 所長年齢 × 顧問先数</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --blue:#2b6cb0;--blue-d:#2c5282;--blue-l:#ebf8ff;
+  --green:#276749;--green-l:#f0fff4;
+  --orange:#c05621;--orange-l:#fffaf0;
+  --red:#9b2c2c;--red-l:#fff5f5;
+  --purple:#6b46c1;--purple-l:#faf5ff;
+  --yellow:#b7791f;--yellow-l:#fffff0;
+  --gray:#4a5568;--gray-l:#f7fafc;--border:#e2e8f0;
+  --shadow:0 4px 24px rgba(0,0,0,.10);
+}
+html,body{font-family:'Hiragino Kaku Gothic ProN','Meiryo','Yu Gothic',sans-serif;background:#f0f4f8;color:#2d3748;min-height:100vh;}
+.screen{display:none;min-height:100vh;padding:36px 20px;align-items:center;justify-content:center;}
+.screen.active{display:flex;flex-direction:column;}
+
+/* CARD */
+.card{background:#fff;border-radius:18px;box-shadow:var(--shadow);width:100%;max-width:540px;padding:40px 36px;margin:0 auto;}
+.tag{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#a0aec0;margin-bottom:8px;}
+.card-title{font-size:22px;font-weight:800;color:#1a202c;line-height:1.35;margin-bottom:10px;}
+.card-sub{font-size:14px;color:#718096;line-height:1.75;margin-bottom:28px;}
+
+/* SLIDER */
+.q-block{margin-bottom:28px;}
+.q-head{font-size:13px;font-weight:700;color:#4a5568;margin-bottom:12px;}
+.slider-val{text-align:center;font-size:36px;font-weight:900;color:var(--blue);margin-bottom:2px;line-height:1;}
+.slider-unit{text-align:center;font-size:12px;color:#a0aec0;margin-bottom:14px;}
+input[type=range]{-webkit-appearance:none;width:100%;height:6px;border-radius:3px;background:#e2e8f0;outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:var(--blue);cursor:pointer;box-shadow:0 2px 10px rgba(43,108,176,.4);}
+.tick-row{display:flex;justify-content:space-between;font-size:10px;color:#a0aec0;margin-top:5px;}
+.num-row{display:flex;align-items:center;gap:10px;margin-top:16px;}
+.num-row label{font-size:13px;color:#718096;white-space:nowrap;}
+.num-input{border:1.5px solid var(--border);border-radius:8px;padding:8px 12px;font-size:18px;font-weight:700;color:#1a202c;width:110px;text-align:right;outline:none;}
+.num-input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(43,108,176,.12);}
+
+/* BUTTONS */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;border-radius:12px;font-size:15px;font-weight:700;cursor:pointer;border:none;transition:.2s;width:100%;margin-top:18px;}
+.btn-primary{background:var(--blue);color:#fff;}
+.btn-primary:hover{background:var(--blue-d);transform:translateY(-1px);box-shadow:0 6px 20px rgba(43,108,176,.3);}
+.btn-ghost{background:var(--gray-l);color:var(--gray);margin-top:10px;}
+.btn-ghost:hover{background:#e2e8f0;}
+.btn-sm{padding:10px 20px;font-size:13px;width:auto;margin-top:0;}
+
+/* ── RESULTS ── */
+#results-screen{align-items:stretch;padding:24px 16px;justify-content:flex-start;}
+.r-inner{max-width:900px;width:100%;margin:0 auto;}
+.r-head{margin-bottom:20px;}
+.r-head h2{font-size:22px;font-weight:800;}
+.r-head p{font-size:13px;color:#718096;margin-top:4px;}
+
+/* VERDICT */
+.verdict{border-radius:14px;padding:22px 26px;margin-bottom:22px;display:flex;align-items:flex-start;gap:16px;}
+.v-icon{font-size:46px;line-height:1;flex-shrink:0;}
+.v-tag{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px;}
+.v-title{font-size:20px;font-weight:800;line-height:1.3;margin-bottom:7px;}
+.v-body{font-size:14px;line-height:1.75;}
+.v-growth{background:#f0fff4;color:#276749;} .v-growth .v-tag{color:#276749;}
+.v-rapid{background:var(--purple-l);color:var(--purple);} .v-rapid .v-tag{color:var(--purple);}
+.v-peak{background:var(--blue-l);color:var(--blue-d);} .v-peak .v-tag{color:var(--blue);}
+.v-prepare{background:var(--yellow-l);color:var(--yellow);} .v-prepare .v-tag{color:var(--yellow);}
+.v-urgent{background:var(--orange-l);color:var(--orange);} .v-urgent .v-tag{color:var(--orange);}
+.v-risk{background:var(--red-l);color:var(--red-d,#9b2c2c);} .v-risk .v-tag{color:var(--red);}
+
+/* METRICS */
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px;}
+.metric{background:#fff;border-radius:12px;padding:16px 18px;box-shadow:0 2px 10px rgba(0,0,0,.07);}
+.m-label{font-size:11px;color:#a0aec0;margin-bottom:5px;}
+.m-val{font-size:22px;font-weight:800;color:#1a202c;}
+.m-sub{font-size:11px;color:#718096;margin-top:3px;}
+.m-badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:700;margin-top:6px;}
+.bg-green{background:#c6f6d5;color:#276749;}
+.bg-blue{background:#bee3f8;color:#2b6cb0;}
+.bg-orange{background:#feebc8;color:#c05621;}
+.bg-red{background:#fed7d7;color:#9b2c2c;}
+.bg-purple{background:#e9d8fd;color:#553c9a;}
+.bg-gray{background:#e2e8f0;color:#4a5568;}
+.bg-yellow{background:#fefcbf;color:#b7791f;}
+
+/* SUCCESSION COUNTDOWN */
+.countdown{border-radius:14px;padding:20px 24px;margin-bottom:22px;display:flex;align-items:center;gap:20px;}
+.cd-num{font-size:52px;font-weight:900;line-height:1;flex-shrink:0;}
+.cd-text .cd-label{font-size:12px;font-weight:700;margin-bottom:4px;}
+.cd-text .cd-body{font-size:13px;line-height:1.7;}
+.cd-safe{background:#f0fff4;} .cd-safe .cd-num{color:#276749;} .cd-safe .cd-label{color:#276749;}
+.cd-caution{background:#fffff0;} .cd-caution .cd-num{color:#b7791f;} .cd-caution .cd-label{color:#b7791f;}
+.cd-urgent{background:var(--orange-l);} .cd-urgent .cd-num{color:var(--orange);} .cd-urgent .cd-label{color:var(--orange);}
+.cd-over{background:var(--red-l);} .cd-over .cd-num{color:var(--red);} .cd-over .cd-label{color:var(--red);}
+
+/* SECTION HEADER */
+.sec-head{font-size:15px;font-weight:700;color:#2d3748;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.sec-head::before{content:'';display:block;width:4px;height:18px;background:var(--blue);border-radius:2px;}
+
+/* HEATMAP */
+.hm-card{background:#fff;border-radius:14px;padding:24px;box-shadow:0 2px 10px rgba(0,0,0,.07);margin-bottom:22px;overflow-x:auto;}
+.hm-outer{display:flex;gap:0;min-width:640px;}
+.y-axis-lbl{writing-mode:vertical-rl;text-orientation:upright;font-size:12px;font-weight:600;color:#4a5568;margin-right:5px;display:flex;align-items:center;white-space:nowrap;}
+.y-ticks{display:flex;flex-direction:column;margin-right:6px;}
+.y-tick{font-size:10px;color:#4a5568;text-align:right;white-space:nowrap;display:flex;align-items:center;padding-right:4px;}
+.tbl-area{flex:1;display:flex;flex-direction:column;}
+.hm-grid{display:grid;gap:2px;}
+.hm-cell{border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;cursor:default;transition:.12s;}
+.hm-cell.user-pos{box-shadow:0 0 0 3px #1a202c,0 0 0 5px #fff;transform:scale(1.10);z-index:10;}
+.hm-cell.peak-zone{outline:2px dashed rgba(43,108,176,.55);outline-offset:-1px;}
+.cell-v{font-size:11px;font-weight:700;line-height:1;}
+.user-pin{position:absolute;top:-11px;left:50%;transform:translateX(-50%);font-size:15px;}
+.x-ticks{display:grid;gap:2px;margin-top:5px;}
+.x-tick{font-size:10px;color:#4a5568;text-align:center;line-height:1.3;}
+.x-axis-lbl{text-align:center;font-size:12px;font-weight:600;color:#4a5568;margin-top:8px;}
+.legend-wrap{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;}
+.legend-lbl{font-size:11px;color:#718096;}
+.legend-bar{display:flex;height:12px;border-radius:3px;overflow:hidden;width:150px;}
+.legend-bar div{flex:1;}
+.zone-note{display:flex;align-items:center;gap:6px;font-size:11px;color:#718096;margin-left:auto;}
+.zone-box-b{width:18px;height:12px;border-radius:3px;border:2px dashed rgba(43,108,176,.55);flex-shrink:0;}
+.hm-note{font-size:11px;color:#a0aec0;margin-top:10px;line-height:1.6;}
+
+/* AGE COMPARISON BAR */
+.age-comp-card{background:#fff;border-radius:14px;padding:22px 24px;box-shadow:0 2px 10px rgba(0,0,0,.07);margin-bottom:22px;}
+.comp-bar-wrap{margin:14px 0 6px;}
+.comp-bar-bg{height:14px;background:#e2e8f0;border-radius:7px;position:relative;overflow:visible;}
+.comp-bar-avg{position:absolute;top:-4px;width:3px;height:22px;background:#a0aec0;border-radius:2px;}
+.comp-bar-avg-lbl{position:absolute;top:-22px;font-size:10px;color:#a0aec0;white-space:nowrap;transform:translateX(-50%);}
+.comp-bar-user{height:14px;border-radius:7px;background:var(--blue);transition:width .6s ease;}
+.comp-bar-user.over{background:#e53e3e;}
+.comp-legend{display:flex;gap:16px;font-size:11px;color:#718096;margin-top:8px;}
+.comp-legend span{display:flex;align-items:center;gap:4px;}
+.comp-legend .dot{width:10px;height:10px;border-radius:50%;}
+
+/* TIPS */
+.tips{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px;}
+.tip{background:#fff;border-radius:12px;padding:16px 18px;box-shadow:0 2px 10px rgba(0,0,0,.07);border-left:4px solid #bee3f8;}
+.tip.green{border-left-color:#9ae6b4;}
+.tip.orange{border-left-color:#fbd38d;}
+.tip.red{border-left-color:#feb2b2;}
+.tip.purple{border-left-color:#d6bcfa;}
+.tip-head{font-size:12px;font-weight:700;color:#4a5568;margin-bottom:6px;}
+.tip-body{font-size:13px;color:#2d3748;line-height:1.65;}
+
+/* DATA SOURCE */
+.source-card{background:#fff;border-radius:14px;padding:22px 26px;box-shadow:0 2px 10px rgba(0,0,0,.07);margin-bottom:22px;font-size:13px;color:#4a5568;line-height:1.9;}
+.source-item{margin-bottom:6px;}
+.source-warn{margin-top:12px;padding:12px 14px;background:#fffbeb;border-radius:8px;border-left:3px solid #f6ad55;font-size:12px;color:#744210;line-height:1.7;}
+.restart-row{display:flex;justify-content:center;padding-bottom:30px;}
+
+/* TOOLTIP */
+.tooltip{position:fixed;background:rgba(26,32,44,.95);color:#fff;padding:10px 14px;border-radius:8px;font-size:12px;line-height:1.7;pointer-events:none;z-index:999;max-width:220px;box-shadow:0 4px 20px rgba(0,0,0,.3);display:none;}
+.tooltip strong{font-size:13px;display:block;margin-bottom:3px;color:#90cdf4;}
+
+@media(max-width:600px){.metrics{grid-template-columns:1fr 1fr;}.tips{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<!-- ===== SCREEN 1: WELCOME ===== -->
+<div class="screen active" id="s1">
+<div class="card">
+  <div class="tag">Lifecycle Diagnostic</div>
+  <h1 class="card-title">あなたの事務所は<br>ライフサイクルのどこにいる？</h1>
+  <p class="card-sub">所長の年齢と顧問先数を入力するだけで、全国の税理士事務所のデータと比較し、今の事務所がライフサイクルのどのフェーズにあるかを診断します。</p>
+  <div style="background:#f7fafc;border-radius:12px;padding:16px 18px;font-size:13px;color:#4a5568;line-height:2;margin-bottom:4px;">
+    <div>📋 <strong>Q1</strong> 所長の年齢は何歳ですか？</div>
+    <div>📋 <strong>Q2</strong> 現在の顧問先数は何件ですか？</div>
+    <div style="margin-top:6px;font-size:12px;color:#a0aec0;">※ 日本税理士会連合会「税理士実態調査」（2022年度）ほかのデータに基づいて診断します</div>
+  </div>
+  <button class="btn btn-primary" onclick="go('s2')">診断をはじめる →</button>
+</div>
+</div>
+
+<!-- ===== SCREEN 2: QUESTIONS ===== -->
+<div class="screen" id="s2">
+<div class="card">
+  <div class="tag">2問 / 2問</div>
+  <h2 class="card-title">基本情報を入力してください</h2>
+
+  <!-- Q1 年齢 -->
+  <div class="q-block">
+    <div class="q-head">📌 Q1. 所長の年齢は何歳ですか？</div>
+    <div class="slider-val" id="age-d">52歳</div>
+    <div class="slider-unit">所長年齢</div>
+    <input type="range" id="age-s" min="30" max="80" step="1" value="52" oninput="syncAge(this.value,'s')">
+    <div class="tick-row"><span>30歳</span><span>42歳</span><span>55歳</span><span>67歳</span><span>80歳</span></div>
+    <div class="num-row">
+      <label>直接入力：</label>
+      <input type="number" class="num-input" id="age-i" value="52" min="20" max="99" oninput="syncAge(this.value,'i')">
+      <span style="font-size:13px;color:#718096;">歳</span>
+    </div>
+  </div>
+
+  <!-- Q2 顧問先数 -->
+  <div class="q-block" style="margin-bottom:0;">
+    <div class="q-head">📌 Q2. 現在の顧問先数は何件ですか？</div>
+    <div class="slider-val" id="cli-d">60件</div>
+    <div class="slider-unit">顧問先数</div>
+    <input type="range" id="cli-s" min="0" max="200" step="1" value="60" oninput="syncCli(this.value,'s')">
+    <div class="tick-row"><span>0件</span><span>50件</span><span>100件</span><span>150件</span><span>200件+</span></div>
+    <div class="num-row">
+      <label>直接入力：</label>
+      <input type="number" class="num-input" id="cli-i" value="60" min="0" max="999" oninput="syncCli(this.value,'i')">
+      <span style="font-size:13px;color:#718096;">件</span>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" onclick="showResults()">診断結果を見る 🎯</button>
+  <button class="btn btn-ghost" onclick="go('s1')">← 戻る</button>
+</div>
+</div>
+
+<!-- ===== SCREEN 3: RESULTS ===== -->
+<div class="screen" id="results-screen">
+<div class="r-inner">
+  <div class="r-head">
+    <h2 id="r-title">ライフサイクル診断 結果</h2>
+    <p id="r-sub"></p>
+  </div>
+
+  <!-- Verdict -->
+  <div class="verdict" id="verdict"></div>
+
+  <!-- Metrics -->
+  <div class="metrics">
+    <div class="metric">
+      <div class="m-label">所長年齢</div>
+      <div class="m-val" id="m-age">-</div>
+      <div class="m-sub">歳</div>
+      <div class="m-badge" id="m-age-b">-</div>
+    </div>
+    <div class="metric">
+      <div class="m-label">顧問先数</div>
+      <div class="m-val" id="m-cli">-</div>
+      <div class="m-sub">件</div>
+      <div class="m-badge" id="m-cli-b">-</div>
+    </div>
+    <div class="metric">
+      <div class="m-label">同年代の平均顧問先数</div>
+      <div class="m-val" id="m-avg">-</div>
+      <div class="m-sub">件（全国平均）</div>
+      <div class="m-badge" id="m-avg-b">-</div>
+    </div>
+  </div>
+
+  <!-- Succession Countdown -->
+  <div class="sec-head">事業承継カウントダウン</div>
+  <div class="countdown" id="countdown">
+    <div class="cd-num" id="cd-num">-</div>
+    <div class="cd-text">
+      <div class="cd-label" id="cd-label">-</div>
+      <div class="cd-body" id="cd-body">-</div>
+    </div>
+  </div>
+
+  <!-- Age Comparison Bar -->
+  <div class="sec-head">同年代との顧問先数の比較</div>
+  <div class="age-comp-card">
+    <div style="font-size:13px;color:#4a5568;margin-bottom:4px;" id="comp-desc">-</div>
+    <div class="comp-bar-wrap">
+      <div class="comp-bar-bg" id="comp-bg">
+        <div class="comp-bar-avg" id="comp-avg-mark"></div>
+        <div class="comp-bar-avg-lbl" id="comp-avg-lbl">平均</div>
+        <div class="comp-bar-user" id="comp-user-bar"></div>
+      </div>
+    </div>
+    <div class="comp-legend">
+      <span><div class="dot" style="background:var(--blue);"></div>あなたの事務所</span>
+      <span><div class="dot" style="background:#a0aec0;"></div>同年代の全国平均</span>
+    </div>
+    <div style="font-size:12px;color:#718096;margin-top:10px;" id="comp-detail"></div>
+  </div>
+
+  <!-- Heatmap -->
+  <div class="sec-head">全国分布ヒートマップ ─ あなたの位置</div>
+  <div class="hm-card">
+    <div class="legend-wrap">
+      <span class="legend-lbl">少ない</span>
+      <div class="legend-bar" id="legBar"></div>
+      <span class="legend-lbl">多い</span>
+      <div class="zone-note"><div class="zone-box-b"></div>ピークゾーン（50代）</div>
+      <span style="font-size:11px;color:#718096;margin-left:8px;">📍＝あなたの事務所</span>
+    </div>
+    <div class="hm-outer" id="hmOuter"></div>
+    <div class="hm-note">※ Y軸は上ほど年齢が高い（70歳以上が最上段）、X軸は右ほど顧問先数が多い<br>※ 点線エリア＝事務所が最も集中する「ピークゾーン」（50代×61〜100件）</div>
+  </div>
+
+  <!-- Tips -->
+  <div class="sec-head">あなたへのアドバイス</div>
+  <div class="tips" id="tips-box"></div>
+
+  <!-- Data Source -->
+  <div class="sec-head">データの出典・注意事項</div>
+  <div class="source-card">
+    <div style="font-weight:700;color:#2d3748;margin-bottom:10px;">📚 参考資料・データソース</div>
+    <div class="source-item">① <strong>日本税理士会連合会「税理士実態調査」</strong>（2022年度版）<br>
+      <span style="font-size:11px;color:#a0aec0;margin-left:14px;">→ 年齢別・事務所規模別の顧問先数分布データの主要出典</span></div>
+    <div class="source-item">② <strong>国税庁「税理士等の登録状況統計」</strong>（各年度）<br>
+      <span style="font-size:11px;color:#a0aec0;margin-left:14px;">→ 年齢別の税理士登録者数・構成比の参照データ</span></div>
+    <div class="source-item">③ <strong>日本税理士会連合会「税理士白書」</strong>（2023年版）<br>
+      <span style="font-size:11px;color:#a0aec0;margin-left:14px;">→ 事務所のライフサイクルに関する傾向分析に使用</span></div>
+    <div class="source-warn">⚠️ <strong>注意事項：</strong>ヒートマップの分布数値は上記資料を参考に作成した<strong>推計値</strong>です。実際の統計数値とは異なる場合があります。診断結果はあくまで参考情報としてご活用ください。</div>
+  </div>
+
+  <div class="restart-row">
+    <button class="btn btn-ghost btn-sm" onclick="restart()">← 最初からやり直す</button>
+  </div>
+</div>
+</div>
+
+<div class="tooltip" id="tt"></div>
+
+<script>
+// ══════════════════════════════════════════════════
+//  HEATMAP DATA
+// ══════════════════════════════════════════════════
+// Y軸（上→下）: 70歳以上 / 65〜69 / 60〜64 / 50〜59 / 40〜49 / 30〜39
+// X軸（左→右）: 〜20件 / 21〜40 / 41〜60 / 61〜80 / 81〜100 / 100件超
+const Y_LBL = ['70歳以上','65〜69歳','60〜64歳','50〜59歳','40〜49歳','30〜39歳'];
+const X_LBL = ['〜20件','21〜40件','41〜60件','61〜80件','81〜100件','100件超'];
+const Y_BOUNDS_DESC = [70,65,60,50,40,30]; // 降順（行0=70+が上）
+const X_BOUNDS = [0,20,40,60,80,100];
+
+// 分布データ：日税連実態調査2022・国税庁登録統計を参考に作成
+// 全体の年齢構成比 → 70+(17%) / 65-69(16%) / 60-64(18%) / 50-59(28%) / 40-49(16%) / 30-39(5%)
+const RAW = [
+  [3.0, 5.0, 4.0, 2.5, 1.5, 1.0],  // 70歳以上（合計17%）
+  [1.5, 3.5, 4.5, 3.5, 2.0, 1.0],  // 65〜69歳（合計16%）
+  [0.8, 2.5, 4.5, 5.5, 3.2, 1.5],  // 60〜64歳（合計18%）
+  [0.5, 2.0, 5.5, 8.5, 7.0, 4.5],  // 50〜59歳（合計28%） ← 最多・ピーク
+  [1.0, 3.5, 5.5, 4.0, 1.5, 0.5],  // 40〜49歳（合計16%）
+  [2.0, 2.0, 0.7, 0.2, 0.07,0.03], // 30〜39歳（合計5%）
+];
+const TOTAL = RAW.flat().reduce((a,b)=>a+b,0);
+const DATA  = RAW.map(r=>r.map(v=>+(v/TOTAL*100).toFixed(2)));
+const FLAT  = DATA.flat();
+const MAX_V = Math.max(...FLAT);
+
+// 年代別平均顧問先数（日税連調査推計値）
+const AGE_AVG   = [38, 48, 58, 65, 52, 33]; // rows 0-5
+const AGE_NAMES = ['70歳以上','65〜69歳','60〜64歳','50〜59歳','40〜49歳','30〜39歳'];
+// ピークゾーン：行3（50代）× 列3-4（61〜100件）
+const PEAK_ROW = 3, PEAK_COL_MIN = 3, PEAK_COL_MAX = 4;
+
+// ══════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════
+let state = {age:52, cli:60};
+
+// ══════════════════════════════════════════════════
+//  NAV
+// ══════════════════════════════════════════════════
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function restart(){go('s1');}
+
+// ══════════════════════════════════════════════════
+//  SYNC
+// ══════════════════════════════════════════════════
+function syncAge(v,src){
+  const n=Math.min(80,Math.max(20,parseInt(v)||20));
+  if(src==='s') document.getElementById('age-i').value=n;
+  else document.getElementById('age-s').value=Math.min(n,80);
+  document.getElementById('age-d').textContent=n+'歳';
+  state.age=n;
+}
+function syncCli(v,src){
+  const n=Math.min(999,Math.max(0,parseInt(v)||0));
+  if(src==='s') document.getElementById('cli-i').value=n;
+  else document.getElementById('cli-s').value=Math.min(n,200);
+  document.getElementById('cli-d').textContent=(n>=200?'200件以上':n+'件');
+  state.cli=n;
+}
+
+// ══════════════════════════════════════════════════
+//  MAPPING
+// ══════════════════════════════════════════════════
+function ageRow(age){
+  for(let i=0;i<Y_BOUNDS_DESC.length;i++) if(age>=Y_BOUNDS_DESC[i]) return i;
+  return Y_BOUNDS_DESC.length-1;
+}
+function cliCol(cli){
+  for(let i=X_BOUNDS.length-1;i>=0;i--) if(cli>X_BOUNDS[i]) return i;
+  return 0;
+}
+
+// ══════════════════════════════════════════════════
+//  COLOR
+// ══════════════════════════════════════════════════
+const STOPS=[
+  {p:0,r:235,g:245,b:255},{p:.15,r:147,g:210,b:250},
+  {p:.35,r:56,g:178,b:172},{p:.55,r:250,g:220,b:80},
+  {p:.75,r:237,g:137,b:54},{p:1,r:197,g:48,b:48},
+];
+function lerp(a,b,t){return a+(b-a)*t;}
+function getColor(val){
+  const p=MAX_V?val/MAX_V:0;
+  for(let i=1;i<STOPS.length;i++){
+    if(p<=STOPS[i].p){
+      const pr=STOPS[i-1],cu=STOPS[i],t=(p-pr.p)/(cu.p-pr.p);
+      const r=Math.round(lerp(pr.r,cu.r,t)),g=Math.round(lerp(pr.g,cu.g,t)),b=Math.round(lerp(pr.b,cu.b,t));
+      return{bg:`rgb(${r},${g},${b})`,r,g,b};
+    }
+  }
+  const l=STOPS[STOPS.length-1];return{bg:`rgb(${l.r},${l.g},${l.b})`,r:l.r,g:l.g,b:l.b};
+}
+function tc(r,g,b){return(0.299*r+0.587*g+0.114*b)>160?'#1a202c':'#fff';}
+
+// ══════════════════════════════════════════════════
+//  VERDICT ENGINE
+// ══════════════════════════════════════════════════
+function getVerdict(age, cli, avgCli){
+  const ratio = avgCli > 0 ? cli/avgCli : 1;
+  if(age >= 70){
+    if(cli >= 40)
+      return{cls:'v-risk',icon:'🚨',tag:'SUCCESSION RISK',
+        title:'事業承継リスクが高い状態です',
+        body:`70歳以上で顧問先${cli}件はリスクが大きい状態です。後継者が見つからないまま廃業すると、顧問先に多大な迷惑をかける可能性があります。承継計画の策定を最優先課題として取り組んでください。`};
+    return{cls:'v-prepare',icon:'🏁',tag:'RETIREMENT PHASE',
+      title:'引退・縮小フェーズにあります',
+      body:`70歳以上で顧問先${cli}件。穏やかな縮小フェーズです。残る顧問先を信頼できる後継者や他事務所にスムーズに引き継ぐ準備を整えましょう。`};
+  }
+  if(age >= 65){
+    if(cli >= 50)
+      return{cls:'v-urgent',icon:'⚠️',tag:'SUCCESSION URGENT',
+        title:'承継準備が急務です',
+        body:`${age}歳・顧問先${cli}件。一般的な引退適齢期（70歳）まで${70-age}年です。この件数を引き継ぐには最低3〜5年の準備期間が必要です。後継者の確保・育成を今すぐ始めてください。`};
+    return{cls:'v-prepare',icon:'🔄',tag:'PREPARING PHASE',
+      title:'承継準備を始めるフェーズです',
+      body:`${age}歳・顧問先${cli}件。引退まで${70-age}年ほどです。顧問先数は管理しやすい水準ですが、後継者候補の選定と事務所の引き継ぎ計画を文書化しておくことをお勧めします。`};
+  }
+  if(age >= 60){
+    if(ratio >= 1.15)
+      return{cls:'v-peak',icon:'🏆',tag:'PEAK PERFORMANCE',
+        title:'ピーク期の充実型です',
+        body:`${age}歳・顧問先${cli}件は同年代平均（${avgCli}件）を${Math.round((ratio-1)*100)}%上回っています。豊富な経験と実績を持つピーク期の充実した事務所です。今後5〜10年で承継計画の骨格を固めましょう。`};
+    return{cls:'v-prepare',icon:'🔄',tag:'SUCCESSION PREP',
+      title:'承継準備フェーズへの移行期です',
+      body:`${age}歳・顧問先${cli}件。まだ現役で活躍しながら、事業承継の準備を始める理想的なタイミングです。後継者候補の育成や、事務所の価値を高める取り組みを並行して進めましょう。`};
+  }
+  if(age >= 50){
+    if(ratio >= 1.2)
+      return{cls:'v-peak',icon:'🏆',tag:'ABOVE AVERAGE',
+        title:'50代の充実型・業界上位クラス',
+        body:`${age}歳・顧問先${cli}件は同年代平均（${avgCli}件）を大きく上回っています。事務所のピーク期に最も充実した経営ができています。`};
+    if(ratio >= 0.85)
+      return{cls:'v-peak',icon:'📊',tag:'PEAK STANDARD',
+        title:'50代の標準型・安定ゾーンです',
+        body:`${age}歳・顧問先${cli}件は同年代平均（${avgCli}件）とほぼ同水準です。事務所経営の最も充実するピーク期にあります。`};
+    return{cls:'v-prepare',icon:'⚡',tag:'GROWTH NEEDED',
+      title:'50代・顧問先の積み増しが必要',
+      body:`${age}歳・顧問先${cli}件は同年代平均（${avgCli}件）を下回っています。50代は事務所の体力が最も高い時期。紹介強化・専門特化などで顧問先を増やす最後のチャンスです。`};
+  }
+  if(age >= 40){
+    if(ratio >= 1.2)
+      return{cls:'v-rapid',icon:'🚀',tag:'RAPID GROWTH',
+        title:'40代の急成長型・優秀な事務所です',
+        body:`${age}歳・顧問先${cli}件は同年代平均（${avgCli}件）を大きく上回っています。紹介・専門特化・集客力が高い成長型の事務所です。過剰負荷に注意しながら継続を。`};
+    return{cls:'v-growth',icon:'💼',tag:'BUILDING PHASE',
+      title:'40代・着実な構築フェーズです',
+      body:`${age}歳・顧問先${cli}件。同年代平均（${avgCli}件）と比較した成長ペースです。40代は顧問先の質・単価も同時に高める時期。量だけでなく単価向上も意識しましょう。`};
+  }
+  // 30代
+  if(ratio >= 1.2)
+    return{cls:'v-rapid',icon:'🚀',tag:'RAPID STARTER',
+      title:'30代の急成長スタート型！',
+      body:`${age}歳・顧問先${cli}件は同年代平均（${avgCli}件）を大幅に上回るハイペース。紹介力・発信力が高い事務所です。業務品質を維持しながら規模を拡大しましょう。`};
+  return{cls:'v-growth',icon:'🌱',tag:'GROWTH PHASE',
+    title:'30代・成長フェーズのスタートです',
+    body:`${age}歳・顧問先${cli}件。同年代平均（${avgCli}件）の範囲内です。開業初期〜成長期の正常なフェーズにあります。まずは50件を目標に紹介ネットワークを構築しましょう。`};
+}
+
+// ══════════════════════════════════════════════════
+//  SUCCESSION COUNTDOWN
+// ══════════════════════════════════════════════════
+function buildCountdown(age, cli){
+  const remaining = Math.max(0, 70 - age);
+  const el = document.getElementById('countdown');
+  const numEl = document.getElementById('cd-num');
+  const lblEl = document.getElementById('cd-label');
+  const bodyEl = document.getElementById('cd-body');
+
+  numEl.textContent = age >= 70 ? '超過' : remaining+'年';
+
+  if(age >= 70){
+    el.className='countdown cd-over';
+    lblEl.textContent='一般的な引退適齢期を超えています';
+    bodyEl.textContent=`顧問先${cli}件の承継先を確保することが最優先課題です。後継者・承継先事務所との具体的な協議を始めてください。`;
+  } else if(remaining <= 4){
+    el.className='countdown cd-urgent';
+    lblEl.textContent='承継準備：緊急フェーズ（〜4年）';
+    bodyEl.textContent=`引退まであと${remaining}年。顧問先${cli}件を引き継ぐには今すぐ後継者の確保が必要です。承継に最低3〜5年かかることを念頭に動いてください。`;
+  } else if(remaining <= 9){
+    el.className='countdown cd-caution';
+    lblEl.textContent='承継準備：開始すべきフェーズ（5〜9年）';
+    bodyEl.textContent=`引退まであと${remaining}年。顧問先${cli}件の承継には十分な準備時間が必要です。後継者候補の育成・事務所評価額の把握から始めましょう。`;
+  } else {
+    el.className='countdown cd-safe';
+    lblEl.textContent='承継準備：余裕のあるフェーズ（10年以上）';
+    bodyEl.textContent=`引退まであと${remaining}年。今は顧問先の拡大・事務所の強化に集中できる時期ですが、承継の「準備意識」は早めに持つと後で楽になります。`;
+  }
+}
+
+// ══════════════════════════════════════════════════
+//  COMPARISON BAR
+// ══════════════════════════════════════════════════
+function buildCompBar(cli, avgCli, rowIdx){
+  const maxVal = Math.max(cli, avgCli, 100) * 1.2;
+  const userPct = Math.min(cli/maxVal*100, 100);
+  const avgPct  = Math.min(avgCli/maxVal*100, 100);
+  const isOver  = cli > avgCli;
+  const diff    = Math.abs(cli - avgCli);
+  const diffPct = avgCli > 0 ? Math.round(diff/avgCli*100) : 0;
+
+  document.getElementById('comp-desc').textContent =
+    AGE_NAMES[rowIdx]+'の全国平均顧問先数は約'+avgCli+'件です';
+  document.getElementById('comp-avg-mark').style.left = avgPct+'%';
+  document.getElementById('comp-avg-lbl').style.left = avgPct+'%';
+  document.getElementById('comp-avg-lbl').textContent = '平均 '+avgCli+'件';
+
+  const bar = document.getElementById('comp-user-bar');
+  bar.style.width = userPct+'%';
+  bar.className = 'comp-bar-user'+(cli > avgCli*1.05?' over':'');
+
+  const detail = document.getElementById('comp-detail');
+  if(Math.abs(cli-avgCli) < 3){
+    detail.textContent = '同年代の平均とほぼ同水準です。';
+  } else if(isOver){
+    detail.textContent = `同年代の平均より${diff}件（${diffPct}%）多い水準です。`;
+  } else {
+    detail.textContent = `同年代の平均より${diff}件（${diffPct}%）少ない水準です。`;
+  }
+}
+
+// ══════════════════════════════════════════════════
+//  BUILD HEATMAP
+// ══════════════════════════════════════════════════
+function buildHeatmap(userRi, userCi){
+  const W=80, H=46;
+  const out=document.getElementById('hmOuter'); out.innerHTML='';
+
+  // Legend
+  const lb=document.getElementById('legBar'); lb.innerHTML='';
+  for(let i=0;i<20;i++){const c=getColor(i/19*MAX_V);const d=document.createElement('div');d.style.background=c.bg;lb.appendChild(d);}
+
+  const yTks=document.createElement('div'); yTks.className='y-ticks';
+  Y_LBL.forEach(l=>{const d=document.createElement('div');d.className='y-tick';d.style.height=H+'px';d.textContent=l;yTks.appendChild(d);});
+
+  const yLbl=document.createElement('div'); yLbl.className='y-axis-lbl'; yLbl.textContent='所長の年齢（上ほど高齢）';
+
+  const ta=document.createElement('div'); ta.className='tbl-area';
+  const grid=document.createElement('div'); grid.className='hm-grid';
+  grid.style.gridTemplateColumns=`repeat(6,${W}px)`;
+  grid.style.gridTemplateRows=`repeat(6,${H}px)`;
+
+  DATA.forEach((row,ri)=>{
+    row.forEach((val,ci)=>{
+      const c=getColor(val);
+      const isUser=(ri===userRi&&ci===userCi);
+      const isPeak=(ri===PEAK_ROW&&ci>=PEAK_COL_MIN&&ci<=PEAK_COL_MAX);
+      const cell=document.createElement('div');
+      cell.className='hm-cell'+(isUser?' user-pos':'')+(isPeak?' peak-zone':'');
+      cell.style.cssText=`background:${c.bg};color:${tc(c.r,c.g,c.b)};width:${W}px;height:${H}px;`;
+      cell.innerHTML=(isUser?'<div class="user-pin">📍</div>':'')
+        +`<span class="cell-v">${val.toFixed(1)}%</span>`;
+      cell.addEventListener('mousemove',e=>{
+        const t=document.getElementById('tt');
+        t.style.display='block';
+        t.innerHTML=`<strong>${val.toFixed(2)}%の事務所が集中</strong>${Y_LBL[ri]}<br>顧問先：${X_LBL[ci]}${isPeak?'<br>⭐ ピークゾーン':''}`;
+        t.style.left=(e.clientX+14)+'px'; t.style.top=(e.clientY-10)+'px';
+      });
+      cell.addEventListener('mouseleave',()=>{document.getElementById('tt').style.display='none';});
+      grid.appendChild(cell);
+    });
+  });
+
+  const xTks=document.createElement('div'); xTks.className='x-ticks';
+  xTks.style.gridTemplateColumns=`repeat(6,${W}px)`;
+  X_LBL.forEach(l=>{const d=document.createElement('div');d.className='x-tick';d.textContent=l;xTks.appendChild(d);});
+  const xLbl=document.createElement('div'); xLbl.className='x-axis-lbl'; xLbl.textContent='顧問先数（件）　右ほど多い →';
+
+  ta.appendChild(grid); ta.appendChild(xTks); ta.appendChild(xLbl);
+  out.appendChild(yLbl); out.appendChild(yTks); out.appendChild(ta);
+}
+
+// ══════════════════════════════════════════════════
+//  TIPS
+// ══════════════════════════════════════════════════
+function buildTips(age, cli, avgCli, ri){
+  const tips=[];
+  const remaining=Math.max(0,70-age);
+  const ratio=avgCli>0?cli/avgCli:1;
+
+  if(age>=65){
+    tips.push({cls:'red',head:'🚨 事業承継計画を文書化する',
+      body:'後継者候補・承継先事務所・タイムライン・顧問先への説明方法を文書化することが最初の一歩です。「いつかやる」では間に合わなくなります。'});
+    tips.push({cls:'orange',head:'👥 後継者・承継先の確保',
+      body:'士業連携・税理士会のマッチング制度・M&A仲介サービスを活用して、具体的な後継者・承継先事務所との接触を始めてください。'});
+  } else if(age>=60){
+    tips.push({cls:'orange',head:'📋 承継シナリオを3つ用意する',
+      body:'①内部育成（スタッフへの承継）②外部承継（他事務所へのM&A）③廃業の3つのシナリオを検討し、どれが顧問先にとって最善かを今から考えておきましょう。'});
+    tips.push({cls:'',head:'📈 事務所の付加価値を高める',
+      body:'承継時の評価額は「顧問先との関係性の強さ」と「収益の安定性」で決まります。今のうちに顧問先との関係強化と収益構造の改善に取り組むことが承継価値を上げます。'});
+  } else if(age>=50){
+    if(ratio < 0.85){
+      tips.push({cls:'orange',head:'📊 顧問先の積み増し戦略を立てる',
+        body:'50代は事務所の基礎体力が最も高い時期。紹介ネットワークの強化・専門特化による新規獲得・SNS発信など、集客施策を今すぐ始めることが10年後の事務所価値に直結します。'});
+    } else {
+      tips.push({cls:'green',head:'✅ ピーク期の強みを維持する',
+        body:'顧問先数は良い水準です。この規模を維持しながら、単価向上（スポット業務・専門特化）と承継準備の両立を意識し始めましょう。'});
+    }
+    tips.push({cls:'purple',head:'🌱 後継者候補の早期育成',
+      body:'50代から後継者候補を育成し始めると、引退時に選択肢が広がります。有望なスタッフへの権限委譲・経営参画の機会提供を意識的に増やしましょう。'});
+  } else if(age>=40){
+    tips.push({cls:'green',head:'💼 今が最も投資対効果が高い時期',
+      body:'40代は時間・体力・経験のバランスが良い黄金期。専門特化・人材採用・マーケティング投資の効果が最も出やすい時期です。積極的に動きましょう。'});
+    tips.push({cls:'',head:'📈 顧問先の質も同時に高める',
+      body:'数の拡大だけでなく、顧問先の規模・業種構成・顧問料単価も意識することで、50代のピーク期に最高の収益構造を作れます。'});
+  } else {
+    tips.push({cls:'green',head:'🌱 最初の50件を目標に',
+      body:'30代は顧問先50件の達成が最初のマイルストーン。紹介に依存しすぎず、専門特化やSNS発信など複数の集客チャネルを早期に確立することが重要です。'});
+    tips.push({cls:'purple',head:'💡 専門分野を1つ決める',
+      body:'開業早期に専門分野（相続・医療・IT・飲食など）を1つ絞ることで、紹介が集まりやすくなります。総合型より早く顧問先が増える効果があります。'});
+  }
+
+  tips.push({cls:'',head:'📊 年代別平均との定期チェック',
+    body:'日本税理士会連合会の実態調査が2〜3年に一度更新されます。自事務所の数値を定期的に全国水準と比較することで、客観的な改善指針を持てます。'});
+
+  if(remaining>0&&remaining<=9&&cli>=50){
+    tips.push({cls:'red',head:'⚖️ 事務所の評価額を把握する',
+      body:'承継・M&Aを視野に入れる場合、事務所の評価額（顧問先数×平均顧問料×一定の乗数）を把握しておくことが交渉の出発点になります。税理士向けM&A仲介会社への相談を検討してください。'});
+  }
+
+  const box=document.getElementById('tips-box');
+  box.innerHTML=tips.slice(0,4).map(t=>`<div class="tip ${t.cls}"><div class="tip-head">${t.head}</div><div class="tip-body">${t.body}</div></div>`).join('');
+}
+
+// ══════════════════════════════════════════════════
+//  SHOW RESULTS
+// ══════════════════════════════════════════════════
+function showResults(){
+  const {age,cli}=state;
+  if(!age){alert('年齢を入力してください');return;}
+
+  const ri=ageRow(age), ci=cliCol(cli);
+  const avgCli=AGE_AVG[ri];
+  const ratio=avgCli>0?cli/avgCli:1;
+
+  // Header
+  document.getElementById('r-title').textContent='ライフサイクル診断 ─ '+AGE_NAMES[ri];
+  document.getElementById('r-sub').textContent=`所長 ${age}歳 ／ 顧問先 ${cli}件 ／ 同年代平均 ${avgCli}件`;
+
+  // Verdict
+  const v=getVerdict(age,cli,avgCli);
+  document.getElementById('verdict').className='verdict '+v.cls;
+  document.getElementById('verdict').innerHTML=
+    `<div class="v-icon">${v.icon}</div>
+     <div><div class="v-tag">${v.tag}</div><div class="v-title">${v.title}</div><div class="v-body">${v.body}</div></div>`;
+
+  // Metrics
+  document.getElementById('m-age').textContent=age;
+  const ageBadge=document.getElementById('m-age-b');
+  ageBadge.className='m-badge '+(age>=70?'bg-red':age>=65?'bg-orange':age>=60?'bg-yellow':age>=50?'bg-blue':age>=40?'bg-green':'bg-purple');
+  ageBadge.textContent=age>=70?'引退適齢期超':age>=65?'承継急務':age>=60?'承継準備期':age>=50?'ピーク期':age>=40?'構築期':'成長期';
+
+  document.getElementById('m-cli').textContent=cli;
+  const cliBadge=document.getElementById('m-cli-b');
+  cliBadge.className='m-badge '+(ratio>=1.2?'bg-purple':ratio>=0.9?'bg-green':ratio>=0.7?'bg-blue':'bg-orange');
+  cliBadge.textContent=ratio>=1.2?`平均の${ratio.toFixed(1)}倍`:ratio>=0.9?'平均水準':ratio>=0.7?'平均をやや下回る':'平均を大きく下回る';
+
+  document.getElementById('m-avg').textContent=avgCli;
+  const avgBadge=document.getElementById('m-avg-b');
+  const diffCli=cli-avgCli;
+  avgBadge.className='m-badge '+(diffCli>10?'bg-purple':diffCli>-5?'bg-green':'bg-orange');
+  avgBadge.textContent=diffCli>5?`+${diffCli}件（上回る）`:diffCli<-5?`${diffCli}件（下回る）`:'ほぼ同水準';
+
+  // Countdown
+  buildCountdown(age,cli);
+
+  // Comparison bar
+  buildCompBar(cli,avgCli,ri);
+
+  // Heatmap
+  buildHeatmap(ri,ci);
+
+  // Tips
+  buildTips(age,cli,avgCli,ri);
+
+  go('results-screen');
+}
+</script>
+</body>
+</html>
